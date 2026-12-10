@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My English</title>
+<link rel="preload" href="fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFFDF8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My English">
+<script>
+(function(){
+  var theme = 'light';
+  try{
+    var saved = localStorage.getItem('theme');
+    theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }catch(e){}
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<div id="splash" aria-hidden="true"><h2>My English.</h2></div>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h2>My English.</h2>
+    <p data-i18n="login.tagline">Inicia sesión para guardar tu progreso y sincronizarlo entre todos tus dispositivos.</p>
+    <div class="inapp-warning" id="inapp-warning" style="display:none">
+      <b class="inapp-warning-title"><span data-i18n="inapp.title">Estás abriendo esto desde el navegador de</span> <span id="inapp-name">otra app</span>.</b>
+      <span data-i18n-html="inapp.body">El inicio de sesión con Google puede fallar ahí. Toca "⋯" o el ícono de compartir y elige <b>Abrir en el navegador</b> (Safari o Chrome).</span>
+    </div>
+    <button class="google-btn" id="google-signin">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span data-i18n="login.google">Continuar con Google</span>
+    </button>
+    <p class="login-hint" data-i18n="login.hint">¿El botón no hace nada? Abre este enlace directamente en Safari o Chrome, no en el navegador de otra app.</p>
+    <button class="login-dismiss" id="login-dismiss" data-i18n="login.later">Seguir sin cuenta</button>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ============ NAVEGACIÓN ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-id">
+        <h2>My English.</h2>
+        <span class="brand-sub" id="brand-plan" data-i18n="brand.sub">Plan hacia el B2</span>
+      </div>
+      <button class="icon-btn open-settings" data-i18n-aria="nav.settings" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-item" data-view="hoy" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+        <span data-i18n="nav.hoy">Hoy</span>
+      </button>
+      <button class="nav-item" data-view="plan" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="5.5" r="2.2"/><path d="M8.2 18.5H15a3.2 3.2 0 000-6.4H9a3.2 3.2 0 010-6.4h6.8"/></svg>
+        <span data-i18n="nav.plan">Camino</span>
+      </button>
+      <button class="nav-item" data-view="biblio" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4H11v15.5H5.5A1.5 1.5 0 014 18z"/><path d="M20 5.5A1.5 1.5 0 0018.5 4H13v15.5h5.5A1.5 1.5 0 0020 18z"/></svg>
+        <span data-i18n="nav.biblio">Biblioteca</span>
+      </button>
+      <button class="nav-item" data-view="progreso" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19.5V13M12 19.5V5M19 19.5v-9.5"/></svg>
+        <span data-i18n="nav.progreso">Progreso</span>
+      </button>
+    </nav>
+
+    <button class="side-settings open-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+      <span data-i18n="nav.settings">Ajustes</span>
+    </button>
+  </aside>
+
+  <!-- ============ CONTENIDO ============ -->
+  <main class="main">
+
+    <!-- Barra de la sesión guiada (solo visible durante la sesión) -->
+    <div class="session-bar" id="session-bar">
+      <button class="icon-btn" id="ses-close" data-i18n-aria="ses.close" aria-label="Salir de la sesión">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="ses-track" id="ses-track" aria-hidden="true"></div>
+      <span class="ses-label" id="ses-label"></span>
+    </div>
+
+    <!-- ===== HOY ===== -->
+    <section class="view active" id="view-hoy">
+      <header class="view-head">
+        <p class="dateline"><span id="today-label"></span><span id="hoy-exam"></span></p>
+        <h1 id="greeting">Good morning.</h1>
+      </header>
+
+      <!-- La clase de hoy: sus pasos, sus deberes y, si sobra tiempo, más -->
+      <div class="session-card" id="session-card">
+        <div class="ses-head">
+          <div class="ses-head-txt">
+            <div class="ses-eyebrow" id="ses-eyebrow"></div>
+            <h2 class="ses-title" id="ses-title"></h2>
+            <div class="ses-sub" id="ses-sub"></div>
+          </div>
+          <div class="ses-ring" id="ses-ring" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><circle class="sr-track" cx="22" cy="22" r="18"/><circle class="sr-fill" cx="22" cy="22" r="18"/></svg>
+            <span class="ses-ring-n" id="ses-ring-n"></span>
+          </div>
+        </div>
+        <div class="day-list" id="day-list"></div>
+        <p class="ses-week" id="ses-week"></p>
+      </div>
+
+      <div class="streak-card">
+        <div class="streak-main">
+          <div class="streak-n" id="hoy-streak">0</div>
+          <div class="streak-txt">
+            <div class="streak-l" id="streak-label">días de racha</div>
+            <div class="streak-s" id="streak-sub"></div>
+          </div>
+        </div>
+        <div class="week-strip" id="week-strip" aria-hidden="true"></div>
+      </div>
+
+      <button class="hoy-plan" id="hoy-plan"></button>
+    </section>
+
+    <!-- ===== LECCIÓN DEL CAMINO (dentro de la sesión) ===== -->
+    <section class="view" id="view-leccion">
+      <div id="lesson-body"></div>
+    </section>
+
+    <!-- ===== BIBLIOTECA: todo lo de consulta y práctica libre ===== -->
+    <section class="view" id="view-biblio">
+      <header class="view-head">
+        <h1 data-i18n="lib.title">Biblioteca.</h1>
+      </header>
+      <p class="sub-intro" data-i18n="lib.intro">Para consultar o practicar por tu cuenta. Lo de cada día ya te lo trae la clase de Hoy.</p>
+      <div class="lib-grid">
+        <button class="lib-card" data-go="palabras" style="--tint:var(--lilac)">
+          <span class="lib-t"><span data-i18n="nav.palabras">Palabras</span><span class="nav-badge" id="nav-due-badge"></span></span>
+          <span class="lib-d" data-i18n="lib.palabras">Tus tarjetas, el repaso y agregar palabras propias.</span>
+        </button>
+        <button class="lib-card" data-go="aprender" style="--tint:var(--mint)">
+          <span class="lib-t" data-i18n="nav.aprender">Aprender</span>
+          <span class="lib-d" data-i18n="lib.aprender">Sonidos, gramática básica y el libro de imágenes.</span>
+        </button>
+        <button class="lib-card" data-go="practica" style="--tint:var(--peach)">
+          <span class="lib-t" data-i18n="nav.practica">Práctica</span>
+          <span class="lib-d" data-i18n="lib.practica">Quiz, dictado, verbos, frases y shadowing, sin límite.</span>
+        </button>
+        <button class="lib-card" data-go="inmersion" style="--tint:var(--sky)">
+          <span class="lib-t" data-i18n="nav.inmersion">Inmersión</span>
+          <span class="lib-d" data-i18n="lib.inmersion">Podcasts, música, cine, libros y webs para vivir en inglés fuera de la app.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== PROGRESO ===== -->
+    <section class="view" id="view-progreso">
+      <header class="view-head">
+        <h1 data-i18n="prog.title">Progreso.</h1>
+      </header>
+
+        <div class="stat-strip">
+          <div class="stat"><div class="n" id="eb-streak">0</div><div class="l" data-i18n="exam.streak">racha</div></div>
+          <div class="stat"><div class="n" id="stat-days">0</div><div class="l" data-i18n="exam.daysDone">días hechos</div></div>
+          <div class="stat"><div class="n" id="stat-plan">0%</div><div class="l" data-i18n="exam.planTotal">plan total</div></div>
+          <div class="stat" id="stat-exam"><div class="n accent" id="eb-days">–</div><div class="l" data-i18n="exam.daysLeft">días restantes</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel-title" data-i18n="pillars.title">Los 4 pilares</div>
+            <p class="panel-sub" data-i18n="pillars.sub">Últimos 7 días. Ataca el más bajo primero.</p>
+            <div id="pillars"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title" data-i18n="io.title">Input / Output</div>
+            <p class="panel-sub" data-i18n="io.sub">No todo es recibir: hay que producir.</p>
+            <div class="io-meter" id="io-meter"><div class="io-in" style="width:50%"></div><div class="io-out" style="width:50%"></div></div>
+            <div class="io-legend"><span><i class="ldot io-in"></i>Input <span id="io-in-pct"></span></span><span><i class="ldot io-out"></i>Output <span id="io-out-pct"></span></span></div>
+            <div class="io-tip" id="io-tip"></div>
+          </div>
+
+          <div class="panel full">
+            <div class="panel-title" data-i18n="hm.title">Últimos 28 días</div>
+            <p class="panel-sub" data-i18n="hm.sub">Como el gym: no rompas la cadena.</p>
+            <div class="heatmap" id="heatmap"></div>
+            <div class="hm-legend">
+              <span><i class="ldot hm-full"></i><span data-i18n="hm.full">Completo</span></span>
+              <span><i class="ldot hm-min"></i><span data-i18n="hm.min">Repaso hecho</span></span>
+              <span><i class="ldot hm-none"></i><span data-i18n="hm.none">Nada</span></span>
+            </div>
+          </div>
+        </div>
+    </section>
+
+    <!-- ===== CIERRE DE LA SESIÓN ===== -->
+    <section class="view" id="view-sesion">
+      <div class="ses-end" id="ses-end"></div>
+    </section>
+
+    <!-- ===== INMERSIÓN: recursos de fuera de la app ===== -->
+    <section class="view" id="view-inmersion">
+      <button class="lib-back" data-i18n="lib.back">← Biblioteca</button>
+      <header class="view-head">
+        <h1 data-i18n="imm.title">Inmersión.</h1>
+      </header>
+      <p class="sub-intro" data-i18n="imm.intro">Lo que la app no puede darte: horas de inglés de verdad. Hoy te propone qué hacer con esto; aquí está todo junto.</p>
+      <div id="imm-body"></div>
+    </section>
+
+    <!-- ===== APRENDER (Básicos + Primeras palabras) ===== -->
+    <section class="view" id="view-aprender">
+      <button class="lib-back" data-i18n="lib.back">← Biblioteca</button>
+      <header class="view-head">
+        <h1 data-i18n="aprender.title">Aprender.</h1>
+      </header>
+      <div class="subtabs" role="tablist" data-group="aprender">
+        <button class="subtab" role="tab" data-sub="basicos" aria-selected="true" data-i18n="sub.basicos">Básicos</button>
+        <button class="subtab" role="tab" data-sub="imagier" aria-selected="false" data-i18n="sub.imagier">Primeras palabras</button>
+      </div>
+      <div class="subview active" data-group="aprender" data-sub="basicos">
+        <p class="sub-intro" data-i18n="basicos.subtitle">Lo mínimo para que el inglés deje de sonar a ruido. Toca cualquier ejemplo para oírlo.</p>
+        <div id="basicos-body"></div>
+      </div>
+      <div class="subview" data-group="aprender" data-sub="imagier">
+        <p class="sub-intro" data-i18n="imagier.subtitle">Las primeras palabras, como el libro de imágenes de un niño anglohablante. Toca cualquiera para oírla.</p>
+        <div id="imagier-body"></div>
+      </div>
+    </section>
+
+    <!-- ===== PALABRAS (Repaso + Tarjetas) ===== -->
+    <section class="view" id="view-palabras">
+      <button class="lib-back" data-i18n="lib.back">← Biblioteca</button>
+      <header class="view-head view-head-row">
+        <h1 data-i18n="words.title">Palabras.</h1>
+        <button class="sc-btn sc-sec btn-sm" id="open-add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="words.add">Agregar</span>
+        </button>
+      </header>
+      <div class="subtabs" role="tablist" data-group="palabras">
+        <button class="subtab" role="tab" data-sub="repaso" aria-selected="true"><span data-i18n="sub.repaso">Repaso</span><span class="tab-badge" id="tab-due-badge"></span></button>
+        <button class="subtab" role="tab" data-sub="tarjetas" aria-selected="false"><span data-i18n="sub.tarjetas">Tarjetas</span></button>
+      </div>
+
+      <div class="subview active" data-group="palabras" data-sub="repaso">
+        <p class="sub-intro" data-i18n="repaso.subtitle">Repetición espaciada: cada palabra vuelve justo antes de que la olvides. Califica cómo te fue y el sistema decide cuándo mostrártela de nuevo.</p>
+        <div class="panel review-panel" id="review-panel"></div>
+      </div>
+
+      <div class="subview" data-group="palabras" data-sub="tarjetas">
+        <div class="goal">
+          <div class="goal-head">
+            <span class="t" data-i18n="pareto.title">Palabras aprendidas</span>
+            <span class="c" id="pareto-count"></span>
+          </div>
+          <div class="bar"><div id="pareto-bar" style="width:0%"></div></div>
+          <p class="goal-note" id="pareto-note"></p>
+        </div>
+
+        <div class="search-row">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="word-search" data-i18n-ph="search.ph" data-i18n-aria="search.ph" placeholder="Buscar palabra, significado o ejemplo…" autocomplete="off">
+        </div>
+
+        <div class="chips" id="theme-tabs"></div>
+
+        <div class="control-row">
+          <div class="segment" id="status-filters"></div>
+          <span class="grid-count" id="grid-count"></span>
+        </div>
+
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== PRÁCTICA ===== -->
+    <section class="view" id="view-practica">
+      <button class="lib-back" data-i18n="lib.back">← Biblioteca</button>
+      <header class="view-head">
+        <h1 data-i18n="practica.title">Práctica.</h1>
+      </header>
+      <div class="subtabs" role="tablist" data-group="practica">
+        <button class="subtab" role="tab" data-sub="quiz" aria-selected="true" data-i18n="tab.quiz">Quiz</button>
+        <button class="subtab" role="tab" data-sub="dictee" aria-selected="false" data-i18n="tab.dictee">Dictado</button>
+        <button class="subtab" role="tab" data-sub="conj" aria-selected="false" data-i18n="tab.conj">Verbos</button>
+        <button class="subtab" role="tab" data-sub="builder" aria-selected="false" data-i18n="tab.builder">Frases</button>
+        <button class="subtab" role="tab" data-sub="shadow" aria-selected="false" data-i18n="tab.shadow">Shadowing</button>
+      </div>
+      <div class="subview active" data-group="practica" data-sub="quiz">
+        <p class="sub-intro" data-i18n="practica.quiz">Elige el significado de cada palabra.</p>
+        <div class="panel stage"><div id="quiz-body"></div></div>
+      </div>
+      <div class="subview" data-group="practica" data-sub="dictee">
+        <p class="sub-intro" data-i18n="practica.dictee">Escucha la frase y escríbela en inglés.</p>
+        <div class="panel stage"><div id="dictee-body"></div></div>
+      </div>
+      <div class="subview" data-group="practica" data-sub="conj">
+        <p class="sub-intro" data-i18n="practica.conj">Elige la forma correcta del verbo.</p>
+        <div class="panel stage"><div id="conj-body"></div></div>
+      </div>
+      <div class="subview" data-group="practica" data-sub="builder">
+        <p class="sub-intro" data-i18n="builder.hint">Frases del día a día para conjugar bien: ordena las piezas o escríbela, y mira por qué va ese tiempo.</p>
+        <div class="ph-controls" id="ph-controls"></div>
+        <div class="panel stage"><div id="builder-body"></div></div>
+      </div>
+      <div class="subview" data-group="practica" data-sub="shadow">
+        <p class="sub-intro" data-i18n-html="shadow.steps"><b>El ciclo (repítelo 3–4 veces por frase):</b> escucha lenta, repite imitando el ritmo, escucha normal y repite más rápido. No importa entender cada palabra: importa que tu boca copie la música del inglés.</p>
+        <div class="panel stage shadow-stage">
+          <div class="review-counter" id="shadow-counter"></div>
+          <div class="shadow-fr" id="shadow-fr"></div>
+          <div class="shadow-es" id="shadow-es"></div>
+          <div class="shadow-controls">
+            <button class="sc-btn sc-sec" id="sh-slow" data-i18n="shadow.slow">Escuchar lenta</button>
+            <button class="sc-btn sc-primary" id="sh-normal" data-i18n="shadow.normal">▶ Escuchar normal</button>
+            <button class="sc-btn sc-sec" id="sh-next" data-i18n="shadow.next">Siguiente →</button>
+          </div>
+          <!-- Dilo tú: graba, transcribe (api/stt.js) y marca qué palabras se entendieron -->
+          <div class="shadow-say" id="shadow-say">
+            <button class="sc-btn sh-mic" id="sh-mic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>
+              <span id="sh-mic-label" data-i18n="mic.say">Dilo tú</span>
+            </button>
+            <div class="shadow-heard" id="shadow-heard" role="status" aria-live="polite"></div>
+            <p class="shadow-privacy" data-i18n="mic.privacy">Tu grabación se envía a ElevenLabs solo para transcribirla; la app no la guarda.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLAN (Ruta + Retos + Progreso) ===== -->
+    <section class="view" id="view-plan">
+      <header class="view-head">
+        <h1 data-i18n="plan.title">El camino.</h1>
+      </header>
+      <div class="subtabs" role="tablist" data-group="plan">
+        <button class="subtab" role="tab" data-sub="ruta" aria-selected="true" data-i18n="sub.ruta">Ruta</button>
+        <button class="subtab" role="tab" data-sub="retos" aria-selected="false"><span data-i18n="sub.retos">Retos</span><span class="tab-count" id="retos-count"></span></button>
+      </div>
+
+      <div class="subview active" data-group="plan" data-sub="ruta">
+        <p class="sub-intro" data-i18n="plan.subtitle">Una clase al día, cada una con sus deberes. Si un día no estudias, la clase te espera.</p>
+
+        <div id="parcours"></div>
+
+        <div class="exam-card" id="plan-card">
+          <div class="exam-fields">
+            <div class="eyebrow" data-i18n="exam.title">Tu plan · examen B2</div>
+            <div class="exam-inputs">
+              <label class="exam-field"><span data-i18n="exam.dateLabel">Examen</span>
+                <input type="date" id="exam-date"></label>
+              <label class="exam-field grow"><span data-i18n="exam.placeLabel">Sede</span>
+                <input type="text" id="exam-place" data-i18n-ph="exam.placePh" placeholder="Sede del examen"></label>
+            </div>
+          </div>
+          <div class="exam-count" id="exam-count-wrap">
+            <div class="n" id="exam-count">–</div>
+            <div class="l" data-i18n="exam.daysLeft">días restantes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subview" data-group="plan" data-sub="retos">
+        <p class="sub-intro" data-i18n="retos.subtitle">Dificultad progresiva, como subir peso en el gym. Marca cada reto cuando lo logres, sin trampa.</p>
+        <div class="panel list-panel" id="retos-list"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL: palabra ============ -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title" data-i18n="modal.new">Nueva palabra</h2>
+    <div class="segment modal-tabs" id="modal-tabs">
+      <button class="seg-btn" data-modaltab="single" aria-pressed="true" data-i18n="modal.tabSingle">Una palabra</button>
+      <button class="seg-btn" data-modaltab="bulk" aria-pressed="false" data-i18n="modal.tabBulk">Importar varias</button>
+    </div>
+
+    <div id="modal-single">
+      <div class="field"><label for="f-fr" data-i18n="modal.fr">Palabra o expresión en inglés</label><input id="f-fr" placeholder="appointment"></div>
+      <div class="field"><label for="f-es" data-i18n="modal.es">Español</label><input id="f-es" placeholder="la cita"></div>
+      <div class="field-pair">
+        <div class="field"><label for="f-pron" data-i18n="modal.pron">Pronunciación aproximada</label><input id="f-pron" placeholder="a-PÓINT-ment"></div>
+        <div class="field"><label for="f-en" data-i18n="modal.en">Definición en inglés sencillo</label><input id="f-en" placeholder="a meeting at a set time"></div>
+      </div>
+      <div class="field"><label for="f-exfr" data-i18n="modal.exfr">Frase de ejemplo en inglés</label><input id="f-exfr" placeholder="I have an appointment at 3 p.m."></div>
+      <div class="field"><label for="f-exes" data-i18n="modal.exes">Traducción de la frase</label><input id="f-exes" placeholder="Tengo una cita a las 3 p.m."></div>
+      <div class="field-pair">
+        <div class="field"><label for="f-ctx" data-i18n="modal.ctx">Contexto de uso</label><input id="f-ctx" placeholder="Formal, en el trabajo"></div>
+        <div class="field"><label for="f-theme" data-i18n="modal.theme">Tema</label><select id="f-theme"></select></div>
+      </div>
+    </div>
+
+    <div id="modal-bulk" style="display:none">
+      <div class="field">
+        <label for="bulk-text" data-i18n="modal.bulkLabel">Pega una lista de palabras</label>
+        <textarea id="bulk-text" rows="8" placeholder='[{"fr":"cat","pron":"KÁT","es":"gato","en":"a small pet with fur","exFr":"The cat is sleeping on the sofa.","exEs":"El gato duerme en el sofá.","ctx":"Vida diaria","theme":"home"}]'></textarea>
+      </div>
+      <div class="field"><label for="bulk-theme" data-i18n="modal.bulkTheme">Tema por defecto (si una fila no trae tema)</label><select id="bulk-theme"></select></div>
+      <div class="bulk-hint" data-i18n-html="modal.bulkHint">Formato JSON: array de objetos con <code>fr</code> y <code>es</code> obligatorios (<code>pron</code>, <code>en</code>, <code>exFr</code>, <code>exEs</code>, <code>ctx</code>, <code>theme</code> opcionales). También puedes pegar una lista CSV, una palabra por línea: <code>inglés,pronunciación,español,definición,frase EN,frase ES,contexto,tema</code>.</div>
+      <div class="toast-inline" id="bulk-feedback"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancel-add" data-i18n="modal.cancel">Cancelar</button>
+      <button class="btn-save" id="save-add" data-i18n="modal.save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AJUSTES ============ -->
+<div class="modal-bg" id="settings-bg">
+  <div class="modal settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <h2 id="settings-title" data-i18n="nav.settings">Ajustes</h2>
+      <button class="icon-btn" id="settings-close" data-i18n-aria="set.close" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="set-list">
+      <div class="set-row">
+        <div class="set-txt">
+          <div class="set-t" data-i18n="set.account">Cuenta</div>
+          <div class="set-d" id="user-name"></div>
+        </div>
+        <button class="sc-btn sc-sec btn-sm" id="auth-btn">Iniciar sesión</button>
+      </div>
+
+      <div class="set-row">
+        <div class="set-txt"><div class="set-t" data-i18n="set.lang">Idioma de la app</div></div>
+        <div class="segment lang-seg" role="group">
+          <button class="seg-btn lang-btn" data-lang="es" aria-pressed="false">Español</button>
+          <button class="seg-btn lang-btn" data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-txt"><div class="set-t" data-i18n="set.theme">Tema</div></div>
+        <div class="segment" role="group" id="theme-seg">
+          <button class="seg-btn theme-opt" data-theme-opt="light" aria-pressed="false" data-i18n="set.light">Claro</button>
+          <button class="seg-btn theme-opt" data-theme-opt="dark" aria-pressed="false" data-i18n="set.dark">Oscuro</button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-txt">
+          <div class="set-t" data-i18n="set.audio">Velocidad del audio</div>
+          <div class="set-d audio-warn" id="audio-warn"></div>
+        </div>
+        <div class="segment" role="group">
+          <button class="seg-btn speed-btn" data-speed="1" aria-pressed="true" data-i18n="audio.normal">Normal</button>
+          <button class="seg-btn speed-btn" data-speed="0.65" aria-pressed="false" data-i18n="audio.slow">Lenta</button>
+        </div>
+      </div>
+      <div class="ios-audio-hint" id="ios-audio-hint" data-i18n-html="ios.audioHint" style="display:none">
+        ¿No suena? En iPhone, pon el interruptor lateral en <b>timbre</b> (sin la franja naranja) y sube el volumen. El switch de silencio corta la voz.
+      </div>
+    </div>
+
+    <div class="set-list">
+      <button class="set-link" id="help-btn">
+        <span data-i18n="help.aria">Cómo usar la app</span>
+        <svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="set-link danger" id="reset-btn" data-i18n="plan.reset">Reiniciar todo el progreso</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GUÍA DE USO ============ -->
+<div class="modal-bg" id="onboarding-bg">
+  <div class="modal onboarding" role="dialog" aria-modal="true" aria-labelledby="onb-title">
+    <h2 id="onb-title" data-i18n="onb.welcome">Bienvenido</h2>
+    <p class="onb-intro" data-i18n="onb.intro">Cada día tienes una clase, como con un profesor, y unos deberes cortos para hacer fuera de la app.</p>
+    <ol class="onb-steps">
+      <li data-i18n-html="onb.step1"><b>Hoy</b> — la clase del día y sus deberes. Con la clase, unos 15 minutos, el día cuenta. <span class="onb-tag">empieza aquí</span></li>
+      <li data-i18n-html="onb.step2"><b>Camino</b> — el temario: 120 clases numeradas. Ahí ves por cuál vas y qué viene.</li>
+      <li data-i18n-html="onb.step3"><b>Biblioteca</b> — tarjetas, lecciones y práctica libre, para cuando quieras más.</li>
+      <li data-i18n-html="onb.step4"><b>Progreso</b> — tu racha y tus últimos días.</li>
+    </ol>
+    <p class="onb-daily" data-i18n-html="onb.daily">Cada día: abre <b>Hoy</b>, pulsa <b>Empezar la clase</b> y luego haz los deberes. Si un día no puedes, la clase te espera mañana.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="onb-skip" data-i18n="onb.skip">Ahora no</button>
+      <button class="btn-save" id="onb-start" data-i18n="onb.start">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/lessons2.js"></script>
+<script src="js/classes.js"></script>
+<script src="js/phrases.js"></script>
+<script src="js/words.js"></script>
+<script src="js/immersion.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

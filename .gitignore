@@ -1,0 +1,6 @@
+# Configuración local de herramientas de desarrollo (no va al repositorio)
+.claude/
+
+# Claves y salidas de los scripts de audio
+.env.local
+scripts/out/

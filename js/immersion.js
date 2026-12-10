@@ -1,0 +1,487 @@
+/* ==================================================
+   INMERSIÓN — lo que se hace fuera de la app
+   La app cubre unos 30–40 minutos al día. El resto del tiempo se aprende
+   escuchando, viendo, leyendo, cantando y hablando inglés de verdad: aquí
+   están los recursos (RESOURCES) y las tareas que los usan (BLOCKS).
+
+   Nivel (`from` / `to`) = índice del módulo del Camino:
+     0 Módulo 1 (A1→A2: sonido y supervivencia) · 1 Módulo 2 (A2→B1: base)
+     · 2 Módulo 3 y modo examen (B1→B2).
+   Sin `from`/`to`, vale para todos.
+
+   Un recurso lleva `url` (sitio comprobado) o `q` (búsqueda en YouTube);
+   los libros y películas sin enlace se buscan por su nombre.
+   Inglés de referencia: americano (algunos recursos son británicos o
+   australianos; está dicho en su nota, y oír varios acentos es bueno).
+================================================== */
+const RES_TYPES = [
+  {id:'pod',   name:{es:'Podcasts y audio',        en:'Podcasts and audio'}},
+  {id:'vid',   name:{es:'Video',                   en:'Video'}},
+  {id:'mus',   name:{es:'Música',                  en:'Music'}},
+  {id:'cine',  name:{es:'Películas y series',      en:'Films and series'}},
+  {id:'libro', name:{es:'Libros',                  en:'Books'}},
+  {id:'web',   name:{es:'Webs para practicar',     en:'Websites to practise'}},
+  {id:'tool',  name:{es:'Herramientas',            en:'Tools'}}
+];
+
+const RESOURCES = [
+  /* ---- Podcasts y audio ---- */
+  {id:'voa', type:'pod', name:'VOA Learning English', url:'https://learningenglish.voanews.com/', from:0,
+    n:{es:'Noticias y temas del día en inglés americano sencillo y a ritmo lento, con el texto al lado. Hecho para estudiantes.',
+       en:'News and everyday topics in simple American English, spoken slowly, with the text alongside. Made for learners.'}},
+  {id:'bbc6', type:'pod', name:'6 Minute English · BBC Learning English', url:'https://www.bbc.co.uk/learningenglish/english/features/6-minute-english', from:1,
+    n:{es:'Dos presentadores hablan de un tema en seis minutos, con transcripción y vocabulario. Inglés británico.',
+       en:'Two presenters talk about one topic in six minutes, with transcript and vocabulary. British English.'}},
+  {id:'allears', type:'pod', name:'All Ears English', url:'https://www.allearsenglish.com/', from:1,
+    n:{es:'Dos profesoras estadounidenses charlan y explican expresiones de la vida diaria. Americano natural y claro.',
+       en:'Two American teachers chat and explain everyday expressions. Natural, clear American English.'}},
+  {id:'luke', type:'pod', name:'Luke’s English Podcast', url:'https://teacherluke.co.uk/', from:2,
+    n:{es:'Luke habla largo y con humor, con transcripciones de muchos episodios. Inglés británico; muy bueno para acostumbrar el oído.',
+       en:'Luke talks at length and with humour; many episodes have transcripts. British English; great for training your ear.'}},
+  {id:'bizpod', type:'pod', name:'Business English Pod', url:'https://www.businessenglishpod.com/', from:2,
+    n:{es:'Lecciones cortas de inglés para reuniones, llamadas y correos, con diálogos, transcripción y ejercicios.',
+       en:'Short lessons on English for meetings, calls and emails, with dialogues, transcripts and exercises.'}},
+  {id:'ted', type:'pod', name:'TED Talks Daily', url:'https://www.ted.com/podcasts/ted-talks-daily', from:2,
+    n:{es:'Una charla corta al día sobre ideas de todo tipo. Inglés nativo claro, bien preparado y con acentos variados.',
+       en:'One short talk a day about ideas of every kind. Clear, well-prepared native English with different accents.'}},
+  {id:'hbr', type:'pod', name:'HBR IdeaCast', url:'https://hbr.org/podcast', from:2,
+    n:{es:'Entrevistas semanales sobre gestión, equipos y economía. Inglés nativo de nivel B2 con vocabulario de negocios.',
+       en:'Weekly interviews about management, teams and the economy. B2-level native English with business vocabulary.'}},
+  {id:'daily', type:'pod', name:'The Daily · The New York Times', url:'https://podcasts.apple.com/us/podcast/the-daily/id1200361736', from:2,
+    n:{es:'Un tema de actualidad explicado en unos 25 minutos. Inglés americano real de periodistas; mucho más rápido que el de los cursos.',
+       en:'One news story explained in about 25 minutes. Real American English from journalists; much faster than course audio.'}},
+  {id:'npr', type:'pod', name:'NPR News Now', url:'https://podcasts.apple.com/us/podcast/npr-news-now/id121493675', from:1,
+    n:{es:'Cinco minutos de noticias en formato radio, muchas veces al día. Corto, claro y con el acento de la radio pública de EE. UU.',
+       en:'Five minutes of news in radio style, many times a day. Short, clear, and in the accent of US public radio.'}},
+
+  /* ---- Video ---- */
+  {id:'rachel', type:'vid', name:'Rachel’s English', url:'https://www.youtube.com/@rachelsenglish', from:0,
+    n:{es:'Pronunciación americana explicada boca por boca: ritmo, schwa, la «t» que suena a «d». Ideal para los primeros meses.',
+       en:'American pronunciation explained mouth by mouth: rhythm, the schwa, the t that sounds like d. Ideal for the first months.'}},
+  {id:'vanessa', type:'vid', name:'Speak English with Vanessa', url:'https://www.youtube.com/@SpeakEnglishWithVanessa', from:0,
+    n:{es:'Vanessa, de EE. UU., habla claro y despacio sobre vida diaria, expresiones y fluidez. Con subtítulos.',
+       en:'Vanessa, from the US, speaks clearly and slowly about daily life, expressions and fluency. With subtitles.'}},
+  {id:'bbcle', type:'vid', name:'BBC Learning English (YouTube)', url:'https://www.youtube.com/@bbclearningenglish', from:0,
+    n:{es:'Videos cortos de gramática, vocabulario y expresiones, por niveles. Inglés británico claro.',
+       en:'Short videos on grammar, vocabulary and expressions, sorted by level. Clear British English.'}},
+  {id:'mmm', type:'vid', name:'mmmEnglish', url:'https://www.youtube.com/@mmmEnglish_Emma', from:0,
+    n:{es:'Emma, australiana, enseña a hablar con confianza y a entender el inglés real. Clases amenas y con subtítulos.',
+       en:'Emma, from Australia, teaches confident speaking and real-life listening. Friendly lessons with subtitles.'}},
+  {id:'lucy', type:'vid', name:'English with Lucy', url:'https://www.youtube.com/@EnglishwithLucy', from:1,
+    n:{es:'Gramática, vocabulario y pronunciación con mucha claridad. Inglés británico; sirve para comparar con el americano.',
+       en:'Grammar, vocabulary and pronunciation with great clarity. British English; useful to compare with American.'}},
+  {id:'easyen', type:'vid', name:'Easy English', url:'https://easy-languages.org/easy-english', from:1,
+    n:{es:'Entrevistas en la calle con subtítulos dobles en inglés. Inglés real a velocidad real, con gente de verdad.',
+       en:'Street interviews with English subtitles. Real English at real speed, with real people.'}},
+  {id:'engvid', type:'vid', name:'engVid', url:'https://www.engvid.com/', from:0,
+    n:{es:'Cientos de clases en video de varios profesores, por tema y nivel: gramática, pronunciación, escritura, exámenes.',
+       en:'Hundreds of video lessons from several teachers, sorted by topic and level: grammar, pronunciation, writing, exams.'}},
+
+  /* ---- Música ---- */
+  {id:'lyr', type:'mus', name:'LyricsTraining', url:'https://lyricstraining.com/en', from:0,
+    n:{es:'Canciones con huecos en la letra: escuchas y completas. Se juega, no se estudia. Elige el modo principiante.',
+       en:'Songs with gaps in the lyrics: listen and fill in. A game, not a drill. Choose beginner mode.'}},
+  {id:'hits', type:'mus', name:{es:'Éxitos actuales con letra', en:'Current hits with lyrics'}, q:'top English pop hits lyrics playlist', from:1,
+    n:{es:'Una lista de éxitos en YouTube con la letra en pantalla. Buena para tener de fondo y cazar frases que se repiten.',
+       en:'A hits playlist on YouTube with the lyrics on screen. Good in the background to catch phrases that repeat.'}},
+  {id:'s-imagine', type:'mus', name:'John Lennon · Imagine', q:'John Lennon Imagine lyrics', from:0,
+    n:{es:'Tempo lento, frases cortas y dicción clara. Casi todo en presente: ideal para el primer mes.',
+       en:'Slow tempo, short sentences and clear diction. Almost all present tense: ideal for the first month.'}},
+  {id:'s-letitbe', type:'mus', name:'The Beatles · Let It Be', q:'The Beatles Let It Be lyrics', from:0,
+    n:{es:'Vocabulario muy básico y un estribillo que se aprende solo. Inglés británico.',
+       en:'Very basic vocabulary and a chorus that learns itself. British English.'}},
+  {id:'s-countonme', type:'mus', name:'Bruno Mars · Count on Me', q:'Bruno Mars Count on Me lyrics', from:0,
+    n:{es:'Frases sencillas sobre la amistad: I’ll be there, you can count on me. Muy fácil de cantar.',
+       en:'Simple sentences about friendship: I’ll be there, you can count on me. Very easy to sing.'}},
+  {id:'s-world', type:'mus', name:'Louis Armstrong · What a Wonderful World', q:'Louis Armstrong What a Wonderful World lyrics', from:0,
+    n:{es:'Muy lenta y con letra corta: colores, cielo, gente. Buen oído para las vocales largas.',
+       en:'Very slow with short lyrics: colors, sky, people. Good training for long vowels.'}},
+  {id:'s-happy', type:'mus', name:'Pharrell Williams · Happy', q:'Pharrell Williams Happy lyrics', from:0,
+    n:{es:'Letra repetitiva y con ritmo: perfecta para practicar am, is, are y las contracciones.',
+       en:'Repetitive, rhythmic lyrics: perfect for practising am, is, are and contractions.'}},
+  {id:'s-perfect', type:'mus', name:'Ed Sheeran · Perfect', q:'Ed Sheeran Perfect lyrics', from:1,
+    n:{es:'Balada lenta de dicción clara, con pasado simple y presente continuo. Inglés británico.',
+       en:'A slow ballad with clear diction, using the past simple and present continuous. British English.'}},
+  {id:'s-yellow', type:'mus', name:'Coldplay · Yellow', q:'Coldplay Yellow lyrics', from:1,
+    n:{es:'Frases cortas y repetidas con el pasado simple: look at the stars, I drew a line.',
+       en:'Short, repeated sentences with the past simple: look at the stars, I drew a line.'}},
+  {id:'s-someone', type:'mus', name:'Adele · Someone Like You', q:'Adele Someone Like You lyrics', from:1,
+    n:{es:'Cantada despacio y con emoción: se oyen bien las palabras. Mezcla pasado, presente y futuro con will.',
+       en:'Sung slowly and with feeling, so you can hear the words. A mix of past, present and future with will.'}},
+  {id:'s-shake', type:'mus', name:'Taylor Swift · Shake It Off', q:'Taylor Swift Shake It Off lyrics', from:1,
+    n:{es:'Rápida y alegre, con muchas contracciones y formas débiles que se pegan: gonna, can’t, don’t.',
+       en:'Fast and bright, with lots of contractions and weak forms that run together: gonna, can’t, don’t.'}},
+  {id:'s-lose', type:'mus', name:'Eminem · Lose Yourself', q:'Eminem Lose Yourself lyrics', from:2,
+    n:{es:'Rap muy rápido: un reto de oído, no de cantar. Pon la letra y ve despacio, verso a verso.',
+       en:'Very fast rap: a listening challenge, not a singing one. Read the lyrics and go slowly, verse by verse.'}},
+
+  /* ---- Películas y series ---- */
+  {id:'peppa', type:'cine', name:{es:'Peppa Pig en inglés', en:'Peppa Pig in English'}, q:'Peppa Pig full episodes English', from:0, to:1,
+    n:{es:'Episodios de 5 minutos con frases cortas y mucha repetición. Inglés británico. Funciona aunque no sea para tu edad.',
+       en:'Five-minute episodes with short sentences and lots of repetition. British English. It works whatever your age.'}},
+  {id:'extr', type:'cine', name:'Extr@ English', q:'Extr@ English episode 1 full', from:0, to:1,
+    n:{es:'Comedia hecha para estudiantes: gramática simple, dicción clara y risas de fondo que ayudan a seguir el chiste. Inglés británico.',
+       en:'A sitcom made for learners: simple grammar, clear delivery and a laugh track that helps you follow the joke. British English.'}},
+  {id:'known', type:'cine', name:{es:'Una película que ya te sepas, en versión original', en:'A film you already know, in the original version'}, from:0,
+    n:{es:'Como ya conoces la historia, toda la atención va al idioma. Mejor una de dibujos o con diálogos claros.',
+       en:'Since you know the story, all your attention goes to the language. An animated film or one with clear dialogue works best.'}},
+  {id:'toystory', type:'cine', name:'Toy Story (1995)', from:0,
+    n:{es:'Diálogos cortos y expresivos, vocabulario de todos los días y humor que se entiende por la imagen.',
+       en:'Short, expressive dialogue, everyday vocabulary and humour you get from the picture.'}},
+  {id:'insideout', type:'cine', name:'Inside Out (2015)', from:0,
+    n:{es:'Habla de emociones con frases claras: un buen repertorio de vocabulario de sentimientos.',
+       en:'It talks about emotions in clear sentences: a good set of feelings vocabulary.'}},
+  {id:'forrest', type:'cine', name:'Forrest Gump (1994)', from:1,
+    n:{es:'Narrado en primera persona y con pasado simple por todas partes. Acento del sur de EE. UU.; con subtítulos en inglés se sigue bien.',
+       en:'Told in the first person, with the past simple everywhere. Southern US accent; easy to follow with English subtitles.'}},
+  {id:'friends', type:'cine', name:{es:'Friends (serie)', en:'Friends (series)'}, from:1,
+    n:{es:'Episodios de 20 minutos, con frases cortas y humor de lenguaje cotidiano. Americano de los años 90, muy claro.',
+       en:'Twenty-minute episodes with short sentences and everyday humour. Clear 1990s American English.'}},
+  {id:'modern', type:'cine', name:{es:'Modern Family (serie)', en:'Modern Family (series)'}, from:1,
+    n:{es:'Una familia contada con entrevistas a cámara: hablan directos al espectador y se entiende bien. Americano actual.',
+       en:'A family told through talking-head interviews: they speak straight to the viewer, so it is easy to follow. Present-day American English.'}},
+  {id:'office', type:'cine', name:{es:'The Office US (serie)', en:'The Office US (series)'}, from:2,
+    n:{es:'Humor de oficina con mucho registro coloquial y reuniones absurdas. Con subtítulos en inglés se aprende muchísimo.',
+       en:'Office humour with lots of informal language and absurd meetings. Learn a lot with English subtitles.'}},
+  {id:'tedlasso', type:'cine', name:{es:'Ted Lasso (serie)', en:'Ted Lasso (series)'}, from:2,
+    n:{es:'Un entrenador americano en Inglaterra: oyes americano y británico en la misma serie. Cálida y con frases muy citables.',
+       en:'An American coach in England: you hear American and British English in one series. Warm, with very quotable lines.'}},
+  {id:'b99', type:'cine', name:{es:'Brooklyn Nine-Nine (serie)', en:'Brooklyn Nine-Nine (series)'}, from:2,
+    n:{es:'Comedia rápida con mucho lenguaje coloquial. Un buen paso a diálogo a velocidad normal.',
+       en:'Fast comedy with lots of informal language. A good step toward dialogue at natural speed.'}},
+  {id:'socialnet', type:'cine', name:'The Social Network (2010)', from:2,
+    n:{es:'Diálogos rapidísimos y muy escritos: un reto de B2 si lo ves con subtítulos en inglés y pausas.',
+       en:'Very fast, tightly written dialogue: a B2 challenge with English subtitles and pauses.'}},
+
+  /* ---- Libros ---- */
+  {id:'bookworms', type:'libro', name:'Oxford Bookworms Library · Stages 1 a 4', by:'Oxford University Press', from:0, to:2,
+    n:{es:'Historias graduadas de 400 a 1.400 palabras de vocabulario, con audio. Empieza por el nivel en que casi no busques palabras.',
+       en:'Graded stories from 400 to 1,400 headwords, with audio. Start at the level where you hardly look anything up.'}},
+  {id:'penguin', type:'libro', name:'Penguin Readers · Levels 1 a 5', by:'Penguin', from:0, to:2,
+    n:{es:'Clásicos y novelas actuales reescritos por niveles, con audio y ejercicios. Fáciles de encontrar en papel y digital.',
+       en:'Classics and modern novels rewritten by level, with audio and exercises. Easy to find on paper and digital.'}},
+  {id:'murphy', type:'libro', name:'English Grammar in Use', by:'Raymond Murphy', from:0,
+    n:{es:'Una regla en la página izquierda y sus ejercicios a la derecha. El clásico: elige la versión «Essential» (A1–A2) o la de nivel intermedio.',
+       en:'A rule on the left page, its exercises on the right. The classic: pick the Essential version (A1–A2) or the intermediate one.'}},
+  {id:'epiu', type:'libro', name:'English Pronunciation in Use · Elementary', by:'Mark Hancock y otros', from:0, to:1,
+    n:{es:'Sonido por sonido y acento por acento, con audio. Acompaña bien las primeras semanas del Camino.',
+       en:'Sound by sound and stress by stress, with audio. A good companion for the first weeks of the Path.'}},
+  {id:'evu', type:'libro', name:'English Vocabulary in Use', by:'Michael McCarthy y Felicity O’Dell', from:1,
+    n:{es:'Vocabulario por temas, en dos páginas por unidad y con ejercicios. Tiene versiones para elemental, intermedio y avanzado.',
+       en:'Vocabulary by topic, two pages per unit with exercises. It has elementary, intermediate and advanced versions.'}},
+  {id:'wonder', type:'libro', name:'Wonder', by:'R. J. Palacio', from:1,
+    n:{es:'Una novela juvenil con capítulos cortos y narradores distintos. Inglés americano sencillo y muy emotivo; hay audiolibro.',
+       en:'A young-adult novel with short chapters and different narrators. Simple, moving American English; an audiobook exists.'}},
+  {id:'holes', type:'libro', name:'Holes', by:'Louis Sachar', from:1,
+    n:{es:'Aventura de capítulos cortos y frases claras. Buena para pasar de lecturas graduadas a un libro real.',
+       en:'An adventure with short chapters and clear sentences. A good step from graded readers to a real book.'}},
+  {id:'hunger', type:'libro', name:'The Hunger Games', by:'Suzanne Collins', from:2,
+    n:{es:'Novela de acción en presente y en primera persona, que se lee casi sola. Un buen primer libro «de verdad» en B2.',
+       en:'An action novel in the present tense and first person that almost reads itself. A good first real book at B2.'}},
+  {id:'b2trainer', type:'libro', name:'B2 First Trainer', by:'Cambridge University Press', from:2,
+    n:{es:'Exámenes de práctica de B2 First prueba por prueba, con consejos y audio. Sirve de modelo para otros exámenes de B2.',
+       en:'B2 First practice tests paper by paper, with tips and audio. A good model for other B2 exams too.'}},
+
+  /* ---- Webs ---- */
+  {id:'lebc', type:'web', name:'British Council LearnEnglish', url:'https://learnenglish.britishcouncil.org/', from:0,
+    n:{es:'Gramática, vocabulario, lectura y escucha gratis, ordenados por nivel desde A1. Con ejercicios y soluciones.',
+       en:'Free grammar, vocabulary, reading and listening, sorted by level from A1. With exercises and answers.'}},
+  {id:'bne', type:'web', name:'Breaking News English', url:'https://breakingnewsenglish.com/', from:0,
+    n:{es:'Noticias reales reescritas en 7 niveles de dificultad, con audio, lectura y ejercicios. Cambia de nivel cuando quieras.',
+       en:'Real news stories rewritten at 7 difficulty levels, with audio, reading and exercises. Change level whenever you like.'}},
+  {id:'bbcweb', type:'web', name:{es:'BBC Learning English (web)', en:'BBC Learning English (website)'}, url:'https://www.bbc.co.uk/learningenglish/', from:0,
+    n:{es:'Cursos por nivel, gramática, pronunciación y series cortas. Gratis y con audio.',
+       en:'Courses by level, grammar, pronunciation and short series. Free and with audio.'}},
+  {id:'newsinlevels', type:'web', name:'News in Levels', url:'https://www.newsinlevels.com/', from:0, to:1,
+    n:{es:'La misma noticia en tres niveles, con audio. Lee el más fácil y sube al siguiente.',
+       en:'The same news story at three levels, with audio. Read the easiest one and move up.'}},
+  {id:'exam', type:'web', name:{es:'Exámenes B2 de muestra oficiales', en:'Official B2 sample exams'}, url:'https://www.cambridgeenglish.org/exams-and-tests/first/preparation/', from:2,
+    n:{es:'Materiales oficiales de Cambridge para B2 First: pruebas de muestra, audios y criterios de corrección. Sirve de modelo para cualquier B2.',
+       en:'Official Cambridge materials for B2 First: sample papers, audio and marking criteria. A model for any B2 exam.'}},
+  {id:'ielts', type:'web', name:{es:'IELTS · preguntas de muestra', en:'IELTS · sample questions'}, url:'https://ielts.org/take-a-test/preparation-resources/sample-test-questions', from:2,
+    n:{es:'Preguntas de muestra oficiales de las cuatro partes de IELTS, para ver el formato real.',
+       en:'Official sample questions for the four parts of IELTS, to see the real format.'}},
+
+  /* ---- Herramientas ---- */
+  {id:'cambridge', type:'tool', name:'Cambridge Dictionary', url:'https://dictionary.cambridge.org/', from:0,
+    n:{es:'Definiciones sencillas, ejemplos y audio en inglés británico y americano. Tiene diccionario inglés–español.',
+       en:'Simple definitions, examples and audio in British and American English. It also has an English–Spanish dictionary.'}},
+  {id:'wr', type:'tool', name:{es:'WordReference inglés–español', en:'WordReference English–Spanish'}, url:'https://www.wordreference.com/enes/',
+    n:{es:'Diccionario con ejemplos y foros donde ya resolvieron tu duda.',
+       en:'Dictionary with examples and forums where your question is already answered.'}},
+  {id:'youglish', type:'tool', name:'YouGlish', url:'https://youglish.com/',
+    n:{es:'Escribes una palabra o frase y te muestra videos reales de YouTube donde se dice. Elige acento americano.',
+       en:'Type a word or phrase and see real YouTube clips where it is said. Choose the American accent.'}},
+  {id:'forvo', type:'tool', name:'Forvo', url:'https://forvo.com/languages/en/',
+    n:{es:'Cómo pronuncia un nativo cualquier palabra o nombre, con audios de varios países.',
+       en:'How a native speaker pronounces any word or name, with recordings from several countries.'}},
+  {id:'howjsay', type:'tool', name:'HowJSay', url:'https://www.howjsay.com/',
+    n:{es:'Pronunciación de palabras sueltas en inglés, una detrás de otra y muy rápido de usar.',
+       en:'Pronunciation of single English words, quick to use one after another.'}},
+  {id:'lr', type:'tool', name:'Language Reactor', url:'https://www.languagereactor.com/',
+    n:{es:'Extensión de Chrome: dos subtítulos a la vez en Netflix y YouTube, y diccionario al tocar una palabra.',
+       en:'Chrome extension: dual subtitles on Netflix and YouTube, plus a pop-up dictionary.'}},
+  {id:'jw', type:'tool', name:'JustWatch', url:'https://www.justwatch.com/',
+    n:{es:'Dice en qué plataforma está una película o serie en tu país.',
+       en:'Tells you which platform has a film or series in your country.'}}
+];
+
+/* Tipos de bloque. `pillar` e `io` alimentan las métricas de Progreso. */
+const BLOCK_KINDS = {
+  escuchar:{pillar:'CO', io:'in',  name:{es:'Escuchar', en:'Listen'}},
+  leer:    {pillar:'CE', io:'in',  name:{es:'Leer',     en:'Read'}},
+  hablar:  {pillar:'PO', io:'out', name:{es:'Hablar',   en:'Speak'}},
+  escribir:{pillar:'PE', io:'out', name:{es:'Escribir', en:'Write'}},
+  ver:     {pillar:'CO', io:'in',  name:{es:'Ver',      en:'Watch'}},
+  musica:  {pillar:'CO', io:'in',  name:{es:'Música',   en:'Music'}}
+};
+
+/* Qué subtítulos usar según el nivel: con poco nivel, los del propio idioma
+   ayudan a seguir la historia; los del idioma que se aprende fijan mejor la
+   forma escrita de las palabras, y se aprovechan cuando ya se lee rápido.
+   Con mucho nivel, mejor sin subtítulos: el oído tiene que valerse solo. */
+const SUBS_TIP = [
+  {es:'Audio en inglés. En series y películas, subtítulos en español; en el material hecho para estudiantes (Extr@ English, BBC Learning English) ya sirven los subtítulos en inglés. No pares a leerlo todo.',
+   en:'English audio. For series and films use subtitles in your language; for material made for learners (Extr@ English, BBC Learning English) English subtitles already work. Don’t stop to read everything.'},
+  {es:'Audio y subtítulos en inglés. Si una escena se te escapa, ponle una vez los de español y vuelve a verla con los de inglés.',
+   en:'English audio and English subtitles. If a scene escapes you, watch it once with subtitles in your language, then again with English ones.'},
+  {es:'Audio en inglés y, si puedes, sin subtítulos. Ponlos en inglés solo cuando el acento o la velocidad te frenen. Pausa solo si pierdes el hilo.',
+   en:'English audio and, if you can, no subtitles. Use English ones only when the accent or speed slows you down. Pause only if you lose the thread.'}
+];
+
+/* Tareas fuera de la app. `mins` es lo que se suma al marcarla.
+   `hard` = pide concentración (cuenta para el tope de trabajo exigente).
+   `{subs}` en un paso se cambia por el consejo de subtítulos del nivel. */
+const BLOCKS = [
+  /* ---- Escuchar ---- */
+  {id:'pod3', kind:'escuchar', mins:20, hard:true,
+    t:{es:'Podcast en tres pasadas', en:'Podcast in three passes'},
+    d:{es:'El mismo episodio corto, tres veces', en:'The same short episode, three times'},
+    steps:[
+      {es:'Primera vez sin leer. No busques entender todo: caza palabras sueltas.', en:'First time without reading. Don’t try to get everything: catch single words.'},
+      {es:'Segunda vez con la transcripción delante.', en:'Second time with the transcript in front of you.'},
+      {es:'Tercera vez otra vez sin texto. Notarás cuánto más entiendes.', en:'Third time without the text again. You’ll notice how much more you get.'},
+      {es:'Guarda 3 palabras en el Carnet (Biblioteca, Palabras).', en:'Save 3 words to your deck (Library, Words).'}],
+    res:['voa','bbc6','allears','luke','ted']},
+  {id:'vidsub', kind:'escuchar', mins:15, hard:true,
+    t:{es:'Un video corto, dos veces', en:'A short video, twice'},
+    d:{es:'Primero para entender, después para repetir', en:'First to understand, then to repeat'},
+    steps:[
+      {es:'Elige un video de menos de 8 minutos y velo entero una vez.', en:'Pick a video under 8 minutes and watch it once through.'},
+      {es:'Vuelve a verlo y para en 3 frases: repítelas en voz alta imitando la entonación.', en:'Watch again and stop on 3 sentences: say them aloud copying the intonation.'},
+      {es:'Escribe una de esas frases de memoria.', en:'Write one of those sentences from memory.'}],
+    res:['rachel','vanessa','bbcle','mmm','easyen','lucy']},
+  {id:'lesson', kind:'escuchar', mins:15, hard:true,
+    t:{es:'Una lección con audio y ejercicios', en:'A lesson with audio and exercises'},
+    d:{es:'Escucha real con preguntas de tu nivel', en:'Real listening with questions at your level'},
+    steps:[
+      {es:'Entra, filtra por tu nivel y elige un tema que te apetezca.', en:'Go in, filter by your level and pick a topic you fancy.'},
+      {es:'Haz la escucha y los ejercicios de esa lección.', en:'Do the listening and the exercises for that lesson.'},
+      {es:'Vuelve a escuchar al final, ya sin las preguntas.', en:'Listen once more at the end, without the questions.'}],
+    res:['bbcweb','lebc','bbc6']},
+  {id:'news', kind:'escuchar', mins:15, hard:true, from:1,
+    t:{es:'Las noticias en inglés fácil', en:'The news in easy English'},
+    d:{es:'Unos minutos de actualidad con transcripción', en:'A few minutes of news with a transcript'},
+    steps:[
+      {es:'Escucha el boletín de hoy sin texto.', en:'Listen to today’s bulletin without the text.'},
+      {es:'Elige la noticia que más entendiste y léela en la transcripción.', en:'Pick the story you understood best and read it in the transcript.'},
+      {es:'Cuéntala en dos frases, en voz alta.', en:'Retell it in two sentences, out loud.'}],
+    res:['voa','newsinlevels','bne','npr']},
+  {id:'native', kind:'escuchar', mins:25, hard:true, from:2,
+    t:{es:'Un podcast hecho para nativos', en:'A podcast made for native speakers'},
+    d:{es:'Inglés real, sin adaptar, a velocidad normal', en:'Real, unadapted English at normal speed'},
+    steps:[
+      {es:'Elige un episodio de menos de 25 minutos sobre algo que te interese.', en:'Pick an episode under 25 minutes about something you like.'},
+      {es:'Escúchalo entero sin pausar: busca entender la idea de cada parte.', en:'Listen all the way through without pausing: aim to get the idea of each part.'},
+      {es:'Anota 5 palabras o expresiones que se repitan y guárdalas en el Carnet.', en:'Note 5 words or expressions that keep coming up and save them to your deck.'},
+      {es:'Resúmelo en 3 frases, en voz alta.', en:'Summarize it in 3 sentences, out loud.'}],
+    res:['daily','hbr','npr','ted','luke','bizpod']},
+  {id:'songgaps', kind:'escuchar', mins:15,
+    t:{es:'Una canción con huecos', en:'A song with gaps'},
+    d:{es:'Escuchas y completas la letra', en:'Listen and fill in the lyrics'},
+    steps:[
+      {es:'Elige una canción en modo principiante.', en:'Pick a song in beginner mode.'},
+      {es:'Juégala dos veces: la segunda sale mejor y es la que enseña.', en:'Play it twice: the second go is better, and it’s the one that teaches.'}],
+    res:['lyr']},
+
+  /* ---- Leer ---- */
+  {id:'graded', kind:'leer', mins:20, hard:true,
+    t:{es:'Un capítulo de lectura graduada', en:'A chapter of a graded reader'},
+    d:{es:'Un libro escrito para tu nivel', en:'A book written for your level'},
+    steps:[
+      {es:'Lee el capítulo de corrido, sin diccionario. Si entiendes la historia, vas bien.', en:'Read the chapter straight through, no dictionary. If you follow the story, you’re fine.'},
+      {es:'Subraya como mucho 5 palabras que se repitan y no conozcas.', en:'Underline at most 5 unknown words that keep coming up.'},
+      {es:'Búscalas y guarda en el Carnet las 3 más útiles.', en:'Look them up and save the 3 most useful to your deck.'}],
+    res:['bookworms','penguin','wonder','holes','hunger']},
+  {id:'textaudio', kind:'leer', mins:10,
+    t:{es:'Un texto corto con su audio', en:'A short text with its audio'},
+    d:{es:'Leer y escuchar lo mismo a la vez', en:'Read and hear the same thing at once'},
+    steps:[
+      {es:'Escucha el texto mientras lo lees.', en:'Listen to the text while reading it.'},
+      {es:'Léelo en voz alta encima del audio, a su velocidad.', en:'Read it aloud over the audio, at its speed.'}],
+    res:['voa','lebc','bne','newsinlevels']},
+  {id:'grammar', kind:'leer', mins:15, hard:true,
+    t:{es:'Una ficha de gramática con ejercicios', en:'A grammar page with exercises'},
+    d:{es:'El tema de tu semana, por otro camino', en:'This week’s topic from another angle'},
+    steps:[
+      {es:'Busca el tema que estás viendo en el Camino.', en:'Find the topic you’re studying on the Path.'},
+      {es:'Lee la explicación y haz los ejercicios.', en:'Read the explanation and do the exercises.'},
+      {es:'Escribe 2 frases tuyas con esa regla.', en:'Write 2 sentences of your own with that rule.'}],
+    res:['murphy','lebc','bbcweb','engvid']},
+
+  /* ---- Hablar ---- */
+  {id:'sing', kind:'hablar', mins:20,
+    t:{es:'Apréndete un estribillo', en:'Learn a chorus by heart'},
+    d:{es:'Cantar fija frases enteras', en:'Singing makes whole phrases stick'},
+    steps:[
+      {es:'Escucha la canción una vez sin mirar nada.', en:'Listen to the song once without looking at anything.'},
+      {es:'Lee la letra del estribillo y tradúcela.', en:'Read the chorus lyrics and translate them.'},
+      {es:'Cántalo encima de la canción hasta que salga sin leer.', en:'Sing it over the track until you can do it without reading.'},
+      {es:'Mañana, cántalo otra vez de memoria.', en:'Tomorrow, sing it again from memory.'}],
+    res:['s-imagine','s-letitbe','s-countonme','s-world','s-happy','s-perfect','s-yellow','s-someone','s-shake','s-lose']},
+  {id:'shadowlong', kind:'hablar', mins:15, hard:true,
+    t:{es:'Shadowing largo', en:'Long shadowing'},
+    d:{es:'15 frases en voz alta, en la app', en:'15 sentences out loud, in the app'},
+    steps:[
+      {es:'Abre Biblioteca, Práctica, Shadowing.', en:'Open Library, Practice, Shadowing.'},
+      {es:'Cada frase: escúchala, dila encima de la voz y luego sola.', en:'Each sentence: listen, say it over the voice, then on your own.'},
+      {es:'Llega a 15 frases.', en:'Get to 15 sentences.'}],
+    res:[]},
+  {id:'talk', kind:'hablar', mins:20, hard:true,
+    t:{es:'Conversación con tu profesor o una IA', en:'Conversation with your teacher or an AI'},
+    d:{es:'Hablar de verdad, con corrección al final', en:'Real talking, with correction at the end'},
+    steps:[
+      {es:'Pide hablar solo en inglés sobre el tema de tu semana.', en:'Ask to speak only English about this week’s topic.'},
+      {es:'No pares a corregirte: sigue aunque te falten palabras.', en:'Don’t stop to fix yourself: keep going even when words are missing.'},
+      {es:'Al final, pide tus 3 errores más repetidos y repite las frases bien dichas.', en:'At the end, ask for your 3 most repeated mistakes and say the corrected sentences.'}],
+    res:[]},
+  {id:'aloud', kind:'hablar', mins:10,
+    t:{es:'Lee en voz alta y grábate', en:'Read aloud and record yourself'},
+    d:{es:'Oírte es la corrección más barata', en:'Hearing yourself is the cheapest correction'},
+    steps:[
+      {es:'Elige un diálogo corto que tenga audio.', en:'Pick a short dialogue that has audio.'},
+      {es:'Grábate leyéndolo con el móvil.', en:'Record yourself reading it on your phone.'},
+      {es:'Escucha el original y tu grabación seguidos; repite la frase que más se aleje.', en:'Play the original and your recording back to back; redo the sentence that’s furthest off.'}],
+    res:['voa','lebc','forvo']},
+  {id:'mimic', kind:'hablar', mins:10,
+    t:{es:'Imita a un nativo, frase a frase', en:'Copy a native speaker, sentence by sentence'},
+    d:{es:'Ritmo y entonación, no solo sonidos', en:'Rhythm and intonation, not just sounds'},
+    steps:[
+      {es:'Busca en YouGlish una frase que acabes de aprender y mira 3 videos distintos.', en:'Search YouGlish for a sentence you just learned and watch 3 different clips.'},
+      {es:'Repite cada una copiando la música de la frase: dónde sube y dónde baja la voz.', en:'Repeat each one copying the melody of the sentence: where the voice goes up and down.'},
+      {es:'Grábate con la mejor y compárate.', en:'Record yourself with the best one and compare.'}],
+    res:['youglish','rachel','howjsay']},
+
+  /* ---- Escribir ---- */
+  {id:'write5', kind:'escribir', mins:10, hard:true,
+    t:{es:'Cinco frases con lo de hoy', en:'Five sentences with today’s lesson'},
+    d:{es:'Usa la lección en algo tuyo', en:'Use the lesson on something of your own'},
+    steps:[
+      {es:'Escribe 5 frases sobre tu vida usando lo que viste hoy.', en:'Write 5 sentences about your life using what you saw today.'},
+      {es:'Pásalas a tu profesor o a una IA y pide que te marque los errores sin reescribirlas.', en:'Give them to your teacher or an AI and ask for the errors to be marked, not rewritten.'},
+      {es:'Corrígelas tú y guárdalas.', en:'Fix them yourself and keep them.'}],
+    res:['wr','cambridge']},
+  {id:'journal', kind:'escribir', mins:10,
+    t:{es:'Tu día en tres frases', en:'Your day in three sentences'},
+    d:{es:'Un diario mínimo en inglés', en:'A tiny diary in English'},
+    steps:[
+      {es:'Escribe qué hiciste hoy, con las palabras que tengas.', en:'Write what you did today, with the words you have.'},
+      {es:'Busca solo lo que te falte para decir lo que querías.', en:'Look up only what you’re missing to say what you meant.'},
+      {es:'Léelo en voz alta.', en:'Read it aloud.'}],
+    res:['wr','cambridge']},
+  {id:'review', kind:'escribir', mins:15, hard:true,
+    t:{es:'Reseña de lo que viste o escuchaste', en:'A review of what you watched or heard'},
+    d:{es:'El análisis después de la película o la canción', en:'The analysis after the film or the song'},
+    steps:[
+      {es:'De qué trata, en 2 frases.', en:'What it’s about, in 2 sentences.'},
+      {es:'Qué personaje o qué momento te gustó y por qué, en 2 frases.', en:'Which character or moment you liked and why, in 2 sentences.'},
+      {es:'Anota 5 expresiones que cazaste y guárdalas en el Carnet.', en:'Note 5 expressions you caught and save them to your deck.'},
+      {es:'Pide que te la corrijan.', en:'Ask someone to correct it.'}],
+    res:['wr','cambridge']},
+  {id:'message', kind:'escribir', mins:15, hard:true, from:1,
+    t:{es:'Un mensaje o correo corto', en:'A short message or email'},
+    d:{es:'Invitar, agradecer o contar un plan', en:'Invite, thank or describe a plan'},
+    steps:[
+      {es:'Escribe a un amigo: lo invitas a algo, con día, hora y lugar (60 a 80 palabras).', en:'Write to a friend: invite them to something, with day, time and place (60 to 80 words).'},
+      {es:'Revisa saludo, despedida y tiempos verbales.', en:'Check the greeting, the sign-off and the verb tenses.'},
+      {es:'Pide corrección y reescríbelo limpio.', en:'Get it corrected and write out a clean copy.'}],
+    res:['lebc','wr']},
+  {id:'formal', kind:'escribir', mins:15, hard:true, from:2,
+    t:{es:'Un correo formal, claro y breve', en:'A formal email, clear and short'},
+    d:{es:'Pedir información, reclamar o agradecer', en:'Ask for information, complain or say thanks'},
+    steps:[
+      {es:'Elige una situación: pedir información de un curso, reclamar un pedido o dar las gracias por un favor.', en:'Pick a situation: ask about a course, complain about an order or thank someone for a favor.'},
+      {es:'Escríbelo en 100 a 120 palabras: saludo, motivo, petición clara y despedida cortés.', en:'Write it in 100 to 120 words: greeting, reason, clear request and a polite sign-off.'},
+      {es:'Revísalo: ¿suena amable? Usa could, would y I would appreciate.', en:'Check it: does it sound polite? Use could, would and I would appreciate.'},
+      {es:'Pide corrección y reescríbelo limpio.', en:'Get it corrected and write out a clean copy.'}],
+    res:['lebc','bizpod','wr']},
+  {id:'essay', kind:'escribir', mins:25, hard:true, from:2,
+    t:{es:'Un texto de examen B2', en:'A B2 exam text'},
+    d:{es:'Opinar y argumentar con orden', en:'Give an opinion and argue in order'},
+    steps:[
+      {es:'Elige una pregunta de una prueba de muestra y apunta 3 ideas en 3 minutos.', en:'Pick a question from a sample paper and note 3 ideas in 3 minutes.'},
+      {es:'Escribe 140 a 190 palabras: introducción, dos párrafos con conectores (however, although, so) y conclusión.', en:'Write 140 to 190 words: introduction, two paragraphs with linking words (however, although, so) and a conclusion.'},
+      {es:'Revisa la lista: tiempos, conectores, ortografía. Pide corrección y reescríbelo.', en:'Run the checklist: tenses, linking words, spelling. Get it corrected and rewrite it.'}],
+    res:['exam','ielts','b2trainer']},
+
+  /* ---- Ver ---- */
+  {id:'scene3', kind:'ver', mins:15, hard:true,
+    t:{es:'Una escena, tres pasadas', en:'One scene, three passes'},
+    d:{es:'Tres minutos de una película, exprimidos', en:'Three minutes of a film, squeezed dry'},
+    steps:[
+      {es:'Elige una escena de 2 o 3 minutos con diálogo.', en:'Pick a 2–3 minute scene with dialogue.'},
+      {es:'Primera vez con subtítulos en español; segunda, en inglés; tercera, sin nada.', en:'First with subtitles in your language; second in English; third with none.'},
+      {es:'Repite en voz alta 3 frases tal como las dicen.', en:'Say 3 lines aloud exactly as they say them.'}],
+    res:['lr','extr','friends','known','jw']},
+  {id:'cartoon', kind:'ver', mins:10, to:1,
+    t:{es:'Dibujos en inglés', en:'Cartoons in English'},
+    d:{es:'Dos episodios cortos, sin subtítulos', en:'Two short episodes, no subtitles'},
+    steps:[
+      {es:'Mira dos episodios seguidos sin subtítulos.', en:'Watch two episodes in a row with no subtitles.'},
+      {es:'Di en voz alta 3 frases que hayas entendido enteras.', en:'Say aloud 3 sentences you understood in full.'}],
+    res:['peppa','extr','toystory','insideout']},
+  {id:'episode', kind:'ver', mins:30,
+    t:{es:'Un episodio de una serie', en:'An episode of a series'},
+    d:{es:'Para disfrutarlo, no para estudiarlo', en:'To enjoy it, not to study it'},
+    steps:[
+      {es:'{subs}', en:'{subs}'},
+      {es:'No pares a buscar palabras: sigue la historia.', en:'Don’t stop to look up words: follow the story.'},
+      {es:'Al acabar, anota 3 expresiones que se repitieron.', en:'When it ends, note 3 expressions that kept coming up.'}],
+    res:['extr','friends','modern','office','tedlasso','b99','jw','lr']},
+  {id:'tedtalk', kind:'ver', mins:20, hard:true, from:1,
+    t:{es:'Una charla TED con subtítulos', en:'A TED talk with subtitles'},
+    d:{es:'Una idea bien contada, en inglés nativo', en:'One idea, well told, in native English'},
+    steps:[
+      {es:'Elige una charla de menos de 15 minutos y míralas con subtítulos en inglés.', en:'Pick a talk under 15 minutes and watch it with English subtitles.'},
+      {es:'Escribe la idea principal en una frase y dos ejemplos que dio.', en:'Write the main idea in one sentence and two examples the speaker gave.'},
+      {es:'Cuéntasela a alguien (o a una grabación) en un minuto.', en:'Tell it to someone (or to a recording) in one minute.'}],
+    res:['ted','lr']},
+  {id:'film', kind:'ver', mins:100,
+    t:{es:'Una película en inglés', en:'A film in English'},
+    d:{es:'Tarde de cine, con análisis al final', en:'A film afternoon, with analysis after'},
+    steps:[
+      {es:'Antes: lee la sinopsis y elige a un personaje al que seguir.', en:'Before: read the synopsis and pick one character to follow.'},
+      {es:'{subs}', en:'{subs}'},
+      {es:'Mírala entera, sin pausas para apuntar.', en:'Watch it through, with no pauses for notes.'},
+      {es:'Después: haz el bloque «Reseña de lo que viste» o cuéntasela a alguien en 5 frases.', en:'After: do the “Review of what you watched” block, or tell someone about it in 5 sentences.'}],
+    res:['known','toystory','insideout','forrest','socialnet','jw']},
+
+  /* ---- Música ---- */
+  {id:'playlist', kind:'musica', mins:20,
+    t:{es:'Música en inglés de fondo', en:'English music in the background'},
+    d:{es:'Mientras cocinas, caminas o haces deporte', en:'While you cook, walk or work out'},
+    steps:[
+      {es:'Pon una lista o una radio en inglés y sigue con lo tuyo. Aquí no se estudia: el oído se acostumbra al ritmo.', en:'Put on an English playlist or radio and get on with your day. No studying here: your ear gets used to the rhythm.'},
+      {es:'Si una canción te gusta, guárdala para aprenderte su estribillo otro día.', en:'If you like a song, save it to learn its chorus another day.'}],
+    res:['hits','s-imagine','s-countonme','s-happy','s-perfect','s-shake','s-yellow']},
+  {id:'songstudy', kind:'musica', mins:15,
+    t:{es:'La canción de la semana', en:'Song of the week'},
+    d:{es:'Una sola canción, entendida de verdad', en:'One song, properly understood'},
+    steps:[
+      {es:'Escúchala leyendo la letra.', en:'Listen while reading the lyrics.'},
+      {es:'Traduce las dos estrofas que más te gusten.', en:'Translate the two verses you like most.'},
+      {es:'Vuelve a ponerla cada día de esta semana.', en:'Play it again every day this week.'}],
+    res:['s-letitbe','s-imagine','s-world','s-countonme','s-happy','s-perfect','s-yellow','s-someone','s-shake','s-lose','lyr']}
+];
+
+if(typeof module !== 'undefined') module.exports = {RESOURCES, RES_TYPES, BLOCKS, BLOCK_KINDS, SUBS_TIP};
